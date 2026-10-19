@@ -1,4 +1,6 @@
 <script setup>
+import ProjectMediaPreview from './ProjectMediaPreview.vue'
+
 defineProps({
   project: {
     type: Object,
@@ -13,21 +15,13 @@ defineProps({
 
 <template>
   <article class="featured-card">
-    <component
-      :is="project.href ? 'a' : 'div'"
-      :href="project.href"
-      :tabindex="project.href && !interactive ? -1 : undefined"
-      class="block"
-    >
-      <div class="featured-image overflow-hidden">
-        <img
-          :src="project.image"
-          :alt="project.title"
-          draggable="false"
-          decoding="async"
-          class="h-full w-full select-none object-cover"
-        />
-      </div>
+    <component :is="project.href ? 'a' : 'div'" :href="project.href"
+      :tabindex="project.href && !interactive ? -1 : undefined" class="block">
+      <ProjectMediaPreview :video="project.video" :enabled="interactive" :delay="1500"
+        class="featured-image overflow-hidden">
+        <img :src="project.image" :alt="project.title" draggable="false" decoding="async"
+          class="h-full w-full select-none object-cover" />
+      </ProjectMediaPreview>
 
       <div data-featured-caption class="pt-4 md:pt-5">
         <div class="flex items-start justify-between gap-4">
@@ -35,11 +29,7 @@ defineProps({
             {{ project.title }}
           </h3>
 
-          <span
-            v-if="project.href"
-            class="text-2xl md:text-3xl"
-            aria-hidden="true"
-          >
+          <span v-if="project.href" class="text-2xl md:text-3xl" aria-hidden="true">
             ↗
           </span>
         </div>
