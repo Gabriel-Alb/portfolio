@@ -1,9 +1,11 @@
+
 <script setup>
+import { RouterLink } from 'vue-router'
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import gsap from 'gsap'
+import FloatingHeader from './FloatingHeader.vue'
 
 const header = ref(null)
-const headerSurface = ref(null)
 const isHeaderVisible = ref(true)
 
 const brandViewport = ref(null)
@@ -11,13 +13,12 @@ const brandName = ref(null)
 const brandRole = ref(null)
 
 const navigation = [
-    { label: 'Work', href: '#work' },
+    { label: 'Work', href: '/work' },
     { label: 'About', href: '#about' },
     { label: 'Contact', href: '#contact' }
 ]
 
 const revealAfter = 160
-const scrollTolerance = 6
 
 const magneticConfig = {
     strength: 0.25,
@@ -25,9 +26,7 @@ const magneticConfig = {
     maxMovement: 14
 }
 
-let lastScrollY = 0
 let reducedMotion = false
-let floatingMode = false
 let brandTimeline = null
 
 function showRole() {
@@ -66,17 +65,17 @@ function showName() {
 }
 
 function setupBrandAnimation() {
-    const width = brandViewport.value.offsetWidth
-
     gsap.set(brandName.value, {
         x: 0,
         autoAlpha: 1
     })
 
     gsap.set(brandRole.value, {
-        x: width + 12,
-        autoAlpha: 1
+        x: brandViewport.value.offsetWidth + 12,
+        autoAlpha: reducedMotion ? 0 : 1
     })
+
+    if (reducedMotion) return
 
     brandTimeline = gsap.timeline({
         paused: true,
@@ -86,21 +85,21 @@ function setupBrandAnimation() {
         }
     })
 
-    brandTimeline.to(
-        brandName.value,
-        {
-            x: () => -(brandViewport.value.offsetWidth + 12)
-        },
-        0
-    )
-
-    brandTimeline.to(
-        brandRole.value,
-        {
-            x: 0
-        },
-        0
-    )
+    brandTimeline
+        .to(
+            brandName.value,
+            {
+                x: () => -(brandViewport.value.offsetWidth + 12)
+            },
+            0
+        )
+        .to(
+            brandRole.value,
+            {
+                x: 0
+            },
+            0
+        )
 }
 
 function setHeaderVisibility(visible) {
@@ -117,55 +116,10 @@ function setHeaderVisibility(visible) {
     })
 }
 
-function updateHeaderSurface(progress) {
-    if (!headerSurface.value) return
-
-    gsap.set(headerSurface.value, {
-        opacity: gsap.utils.clamp(0, 1, progress)
-    })
-}
-
 function handleScroll() {
     const currentY = Math.max(0, window.scrollY)
-    const difference = currentY - lastScrollY
 
-    if (currentY <= 0) {
-        floatingMode = false
-
-        setHeaderVisibility(true)
-        updateHeaderSurface(0)
-
-        lastScrollY = currentY
-        return
-    }
-
-    if (currentY <= revealAfter) {
-        setHeaderVisibility(true)
-
-        if (floatingMode) {
-            updateHeaderSurface(currentY / revealAfter)
-        } else {
-            updateHeaderSurface(0)
-        }
-
-        lastScrollY = currentY
-        return
-    }
-
-    updateHeaderSurface(1)
-
-    if (Math.abs(difference) < scrollTolerance) {
-        return
-    }
-
-    if (difference < 0) {
-        floatingMode = true
-        setHeaderVisibility(true)
-    } else {
-        setHeaderVisibility(false)
-    }
-
-    lastScrollY = currentY
+    setHeaderVisibility(currentY <= revealAfter)
 }
 
 onMounted(() => {
@@ -175,26 +129,12 @@ onMounted(() => {
 
     setupBrandAnimation()
 
-    lastScrollY = Math.max(0, window.scrollY)
+    isHeaderVisible.value = window.scrollY <= revealAfter
 
-    if (lastScrollY > revealAfter) {
-        floatingMode = true
-        isHeaderVisible.value = false
-
-        gsap.set(header.value, {
-            yPercent: -150,
-            autoAlpha: 0
-        })
-
-        updateHeaderSurface(1)
-    } else {
-        gsap.set(header.value, {
-            yPercent: 0,
-            autoAlpha: 1
-        })
-
-        updateHeaderSurface(0)
-    }
+    gsap.set(header.value, {
+        yPercent: isHeaderVisible.value ? 0 : -150,
+        autoAlpha: isHeaderVisible.value ? 1 : 0
+    })
 
     window.addEventListener('scroll', handleScroll, {
         passive: true
@@ -206,52 +146,95 @@ onBeforeUnmount(() => {
 
     brandTimeline?.kill()
 
-    if (header.value) {
-        gsap.killTweensOf(header.value)
-    }
-
-    if (headerSurface.value) {
-        gsap.killTweensOf(headerSurface.value)
-    }
-
-    if (brandName.value) {
-        gsap.killTweensOf(brandName.value)
-    }
-
-    if (brandRole.value) {
-        gsap.killTweensOf(brandRole.value)
-    }
+    gsap.killTweensOf([
+        header.value,
+        brandName.value,
+        brandRole.value
+    ])
 })
 </script>
 
 <template>
-    <header ref="header" class="header-shell" :aria-hidden="!isHeaderVisible" :inert="!isHeaderVisible">
-        <div ref="headerSurface" class="header-surface" aria-hidden="true"></div>
-
-        <a href="/" class="header-brand" aria-label="Gabriel Albuquerque — Full Stack Developer" @mouseenter="showRole"
-            @mouseleave="showName" @focus="showRole" @blur="showName">
-            <span class="brand-copyright" aria-hidden="true">
+    <header
+        ref="header"
+        class="header-shell"
+        :aria-hidden="!isHeaderVisible"
+        :inert="!isHeaderVisible"
+    >
+        <RouterLink
+            to="/"
+            class="header-brand"
+            aria-label="Gabriel Albuquerque — Full Stack Developer"
+            @mouseenter="showRole"
+            @mouseleave="showName"
+            @focus="showRole"
+            @blur="showName"
+        >
+            <span
+                class="brand-copyright"
+                aria-hidden="true"
+            >
                 ©
             </span>
 
-            <span ref="brandViewport" class="brand-viewport" aria-hidden="true">
-                <span ref="brandName" class="brand-word brand-name">
+            <span
+                ref="brandViewport"
+                class="brand-viewport"
+                aria-hidden="true"
+            >
+                <span
+                    ref="brandName"
+                    class="brand-word brand-name"
+                >
                     Gabriel Albuquerque
                 </span>
 
-                <span ref="brandRole" class="brand-word brand-role">
+                <span
+                    ref="brandRole"
+                    class="brand-word brand-role"
+                >
                     Full Stack Developer
                 </span>
             </span>
-        </a>
+        </RouterLink>
 
-        <nav class="header-links" aria-label="Navegação principal">
-            <a v-for="item in navigation" :key="item.label" v-magnetic="magneticConfig" :href="item.href"
-                class="header-link">
-                {{ item.label }}
-            </a>
+        <nav
+            class="header-links"
+            aria-label="Navegação principal"
+        >
+            <template
+                v-for="item in navigation"
+                :key="item.label"
+            >
+                <RouterLink
+                    v-if="item.href.startsWith('/')"
+                    :to="item.href"
+                    custom
+                    v-slot="{ href, navigate }"
+                >
+                    <a
+                        v-magnetic="magneticConfig"
+                        :href="href"
+                        class="header-link"
+                        @click="navigate"
+                    >
+                        {{ item.label }}
+                    </a>
+                </RouterLink>
+
+                <a
+                    v-else
+                    v-magnetic="magneticConfig"
+                    :href="item.href"
+                    class="header-link"
+                >
+                    {{ item.label }}
+                </a>
+            </template>
         </nav>
     </header>
+
+    <FloatingHeader :visible="!isHeaderVisible" />
 </template>
 
 <style scoped>
@@ -262,44 +245,20 @@ onBeforeUnmount(() => {
     right: calc(var(--page-gutter) - 14px);
     z-index: 100;
 
-    min-height: 72px;
-    padding: 0 14px;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
 
-    border-radius: 999px;
+    min-height: 72px;
+    padding: 0 14px;
+
     color: var(--color-ink);
 
-    isolation: isolate;
     will-change: transform, opacity;
 }
 
-.header-surface {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-
-    border-radius: inherit;
-
-    background: rgba(245, 245, 245, 0.96);
-    border: 1px solid rgba(255, 255, 255, 0.65);
-
-    box-shadow: 0 8px 35px rgba(0, 0, 0, 0.08);
-
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-
-    opacity: 0;
-    pointer-events: none;
-}
-
 .header-brand {
-    position: relative;
-    z-index: 1;
-
     display: inline-flex;
     align-items: center;
     justify-content: flex-start;
@@ -326,11 +285,9 @@ onBeforeUnmount(() => {
 
     flex-shrink: 0;
 
-    font-family: inherit;
     font-size: 1em;
     font-weight: inherit;
-    line-height: 1.35;
-
+    line-height: inherit;
     white-space: nowrap;
 }
 
@@ -355,13 +312,9 @@ onBeforeUnmount(() => {
     font-size: inherit;
     font-weight: inherit;
     line-height: inherit;
-
     white-space: nowrap;
-    will-change: transform;
-}
 
-.brand-name {
-    transform: translateX(0);
+    will-change: transform;
 }
 
 .brand-role {
@@ -369,9 +322,6 @@ onBeforeUnmount(() => {
 }
 
 .header-links {
-    position: relative;
-    z-index: 1;
-
     display: flex;
     align-items: center;
     gap: clamp(18px, 2.5vw, 42px);
@@ -386,8 +336,8 @@ onBeforeUnmount(() => {
     font-size: 0.95rem;
     font-weight: 500;
 
-    text-decoration: none;
     color: inherit;
+    text-decoration: none;
 
     transition: opacity 0.25s ease;
     will-change: transform;
@@ -416,9 +366,9 @@ onBeforeUnmount(() => {
     .header-shell {
         left: calc(var(--page-gutter) - 10px);
         right: calc(var(--page-gutter) - 10px);
-        padding: 0 10px;
 
         min-height: 56px;
+        padding: 0 10px;
         gap: 8px;
     }
 
@@ -433,7 +383,6 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 380px) {
-
     .header-brand,
     .header-link {
         font-size: 0.66rem;
@@ -449,6 +398,7 @@ onBeforeUnmount(() => {
         transition: none;
     }
 
+    .header-shell,
     .brand-word {
         will-change: auto;
     }

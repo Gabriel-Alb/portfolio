@@ -17,10 +17,10 @@ const greetings = [
     'أهلا',
     'Hola',
     '你好',
-    'Hallo',
     'こんにちは',
     'হ্যালো',
     'Ciao',
+    'Olá',
 ]
 
 let timeline
@@ -75,8 +75,6 @@ onMounted(() => {
         y: 14
     })
 
-
-
     timeline.set(greeting.value, {
         autoAlpha: 1,
         y: 0
@@ -91,18 +89,6 @@ onMounted(() => {
             duration: index === 0 ? 0.8 : 0.13
         })
     })
-
-
-    greetings.forEach((word) => {
-        timeline.call(() => {
-            greetingText.value.textContent = word
-        })
-
-        timeline.to({}, {
-            duration: 0.13
-        })
-    })
-
 
     timeline.addLabel('reveal')
 
