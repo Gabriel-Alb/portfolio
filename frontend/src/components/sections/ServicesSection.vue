@@ -13,7 +13,7 @@ const { selectService } = useServicesMotion({
 </script>
 
 <template>
-    <section id="services" ref="sectionRef"
+    <section id="services" ref="sectionRef" data-header-theme="dark"
         class="services-section relative w-full overflow-clip rounded-t-[20px] px-5 pb-16 pt-14 md:px-6 md:pb-24 md:pt-16">
         <div class="flex flex-col">
             <h2 class="services-heading font-semibold uppercase leading-[0.9] tracking-[-0.065em]">
