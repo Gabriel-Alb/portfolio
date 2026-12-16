@@ -8,11 +8,12 @@ gsap.registerPlugin(ScrollTrigger)
 
 let lenis = null
 
-export function scrollToPosition(target) {
+export function scrollToPosition(target, options = {}) {
   if (lenis) {
     lenis.scrollTo(target, {
       duration: 1.2,
       easing: (t) => 1 - Math.pow(1 - t, 3),
+      ...options,
     })
 
     return
