@@ -3,19 +3,39 @@ import { ref } from 'vue'
 import { useOrbitMotion } from '../../composables/useOrbitMotion'
 
 const props = defineProps({
-  projects: { type: Array, required: true }
+  projects: {
+    type: Array,
+    required: true
+  }
 })
 
 const stage = ref(null)
-const { isDragging } = useOrbitMotion(stage)
+
+useOrbitMotion(stage)
 </script>
 
 <template>
-  <div ref="stage" class="orbit-stage absolute inset-0 cursor-grab touch-pan-y" :class="{ 'is-dragging': isDragging }"
-    role="group" aria-label="Galeria de projetos em órbita 3D. Arraste para girar.">
-    <div v-for="(project, index) in props.projects" :key="project.src" class="orbit-card" :data-index="index"
-      data-orbit-card role="img" :aria-label="project.title">
-      <img :src="project.src" :alt="project.title" draggable="false" decoding="async" />
+  <div
+    ref="stage"
+    class="orbit-stage absolute inset-0"
+    role="group"
+    aria-label="Galeria de projetos em órbita 3D."
+  >
+    <div
+      v-for="(project, index) in props.projects.slice(0, 8)"
+      :key="project.src"
+      class="orbit-card"
+      :data-index="index"
+      data-orbit-card
+      role="img"
+      :aria-label="project.title"
+    >
+      <img
+        :src="project.src"
+        :alt="project.title"
+        draggable="false"
+        decoding="async"
+      />
     </div>
   </div>
 </template>
@@ -23,11 +43,11 @@ const { isDragging } = useOrbitMotion(stage)
 <style scoped>
 .orbit-stage {
   perspective: 1500px;
-}
-
-.orbit-stage.is-dragging,
-.orbit-stage.is-dragging .orbit-card {
-  cursor: grabbing;
+  cursor: default;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .orbit-stage:not([data-ready]) .orbit-card,
@@ -47,8 +67,8 @@ const { isDragging } = useOrbitMotion(stage)
   backface-visibility: hidden;
   transform-origin: center;
   will-change: transform;
-  cursor: grab;
-  transition: box-shadow 200ms ease;
+  cursor: pointer;
+  transition: box-shadow 450ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .orbit-card.is-hovered {
@@ -62,6 +82,7 @@ const { isDragging } = useOrbitMotion(stage)
   object-fit: cover;
   pointer-events: none;
   user-select: none;
+  -webkit-user-drag: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
