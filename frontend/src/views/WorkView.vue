@@ -10,8 +10,12 @@ import gsap from 'gsap'
 
 import WorkProjectCard from '../components/work/WorkProjectCard.vue'
 import WorkFilters from '../components/work/WorkFilters.vue'
-import { projects } from '../data/projects'
+import ContactSection from '../components/sections/ContactSection.vue'
 import Header from '../components/layouts/Header.vue'
+import Footer from '../components/layouts/Footer.vue'
+import PageHeading from '../components/layouts/PageHeading.vue'
+import { projects } from '../data/projects'
+import { useSmoothScroll } from '../composables/useSmoothScroll'
 
 const props = defineProps({
   introReady: {
@@ -23,8 +27,13 @@ const props = defineProps({
 const pageRef = ref(null)
 const activeFilter = ref('all')
 
+const email = 'gabrielalbu432@gmail.com'
+const phone = '+55 (11) 94131-5886'
+
 let animationContext
 let introTimeline
+
+useSmoothScroll()
 
 const filters = computed(() => [
   {
@@ -64,16 +73,6 @@ onMounted(() => {
   }
 
   animationContext = gsap.context(() => {
-    gsap.set('.work-heading', {
-      y: 45,
-      opacity: 0,
-    })
-
-    gsap.set('.work-description', {
-      y: 20,
-      opacity: 0,
-    })
-
     gsap.set('.work-filters', {
       y: 20,
       opacity: 0,
@@ -92,20 +91,6 @@ onMounted(() => {
     })
 
     introTimeline
-      .to('.work-heading', {
-        y: 0,
-        opacity: 1,
-        duration: 0.9,
-      })
-      .to(
-        '.work-description',
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.7,
-        },
-        '-=0.65',
-      )
       .to(
         '.work-filters',
         {
@@ -113,7 +98,7 @@ onMounted(() => {
           opacity: 1,
           duration: 0.7,
         },
-        '-=0.5',
+        0.45,
       )
       .to(
         '.work-grid',
@@ -141,7 +126,6 @@ watch(
 )
 
 onBeforeUnmount(() => {
-  introTimeline?.kill()
   animationContext?.revert()
 })
 </script>
@@ -149,91 +133,48 @@ onBeforeUnmount(() => {
 <template>
   <Header />
 
-  <main ref="pageRef" class="work-page min-h-screen w-full">
-    <div class="mx-auto w-full max-w-[1600px] px-5 pb-24 pt-32
-                   sm:px-8 md:pt-40 lg:px-16 lg:pb-36 xl:px-24">
+  <main id="work" class="relative isolate w-full">
+    <div ref="pageRef" class="work-page">
+      <div class="work-container mx-auto w-full max-w-[1600px]
+               px-5 pt-32 sm:px-8 md:pt-40 lg:px-16 xl:px-24">
+        <PageHeading title="My work"
+          description="A collection of projects across design, development and digital experiences."
+          :intro-ready="introReady" />
 
-      <section class="work-header">
-        <h1 class="work-heading">
-          My work
-        </h1>
+        <section class="work-filters mb-8 md:mb-12">
+          <WorkFilters v-model="activeFilter" :filters="filters" />
+        </section>
 
-        <p class="work-description">
-          A collection of projects across design, development
-          and digital experiences.
-        </p>
-      </section>
+        <section class="work-grid" aria-label="Projects" aria-live="polite">
+          <TransitionGroup name="projects" tag="div" class="relative grid grid-cols-1 gap-x-7 gap-y-12
+                   md:grid-cols-2 md:gap-y-16 lg:gap-x-10">
+            <WorkProjectCard v-for="project in filteredProjects" :key="project.id" :project="project" />
+          </TransitionGroup>
 
-      <section class="work-filters mb-8 md:mb-12">
-        <WorkFilters v-model="activeFilter" :filters="filters" />
-      </section>
+          <div v-if="!filteredProjects.length" class="py-20 text-center text-sm text-[#737373]">
+            No projects found.
+          </div>
+        </section>
+      </div>
+    </div>
 
-      <section class="work-grid" aria-label="Projects" aria-live="polite">
-        <TransitionGroup name="projects" tag="div" class="relative grid grid-cols-1 gap-x-7 gap-y-12
-                 md:grid-cols-2 md:gap-y-16 lg:gap-x-10">
-          <WorkProjectCard v-for="project in filteredProjects" :key="project.id" :project="project" />
-        </TransitionGroup>
-
-        <div v-if="!filteredProjects.length" class="py-20 text-center text-sm text-[#737373]">
-          No projects found.
-        </div>
-      </section>
+    <div class="relative z-10">
+      <ContactSection :email="email" :phone="phone" />
     </div>
   </main>
+
+  <Footer :email="email" :phone="phone" />
 </template>
 
 <style scoped>
 .work-page {
-  background: var(--color-canvas, #fafafa);
+  width: 100%;
+  background: #ffffff;
   color: var(--color-ink, #111111);
 }
 
-.work-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin-inline: auto;
-  margin-bottom: clamp(48px, 6vw, 88px);
-  text-align: center;
-  font-family: 'Arquivo', sans-serif;
-}
-
-.work-heading {
-  margin: 0;
-  padding-bottom: 8px;
-  font-family: 'Arquivo', sans-serif;
-  font-size: clamp(64px, 8.5vw, 120px);
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.065em;
-  overflow: visible;
-}
-
-.work-description {
-  max-width: 560px;
-  margin-top: 8px;
-  font-size: clamp(14px, 1.25vw, 17px);
-  font-weight: 400;
-  line-height: 1.5;
-  letter-spacing: -0.025em;
-  color: var(--color-muted, #737373);
-}
-
-@media (max-width: 767px) {
-  .work-header {
-    margin-bottom: 40px;
-  }
-
-  .work-heading {
-    font-size: clamp(48px, 12vw, 76px);
-  }
-
-  .work-description {
-    max-width: 320px;
-    margin-top: 8px;
-    font-size: 14px;
-  }
+.work-container {
+  padding-bottom: clamp(40px, 6vw, 80px);
 }
 
 .projects-move,
@@ -253,18 +194,8 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 767px) {
-  .work-header {
-    margin-bottom: 40px;
-  }
-
-  .work-heading {
-    font-size: clamp(42px, 10vw, 64px);
-  }
-
-  .work-description {
-    max-width: 320px;
-    margin-top: 12px;
-    font-size: 14px;
+  .work-container {
+    padding-bottom: 40px;
   }
 }
 
