@@ -25,7 +25,7 @@ const navigation = [
     { label: 'Home', href: '#home' },
     { label: 'What I Do', href: '#services' },
     { label: 'Work', href: '/work' },
-    { label: 'Contact', href: '#contact' },
+    { label: 'Contact', href: '/contact' },
 ]
 
 const magnetic = useMagneticHover({

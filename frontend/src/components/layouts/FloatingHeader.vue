@@ -25,8 +25,8 @@ const magneticConfig = {
 const links = [
     { label: 'Home', to: '/' },
     { label: 'Work', to: '/work' },
-    { label: 'About', to: '/#about' },
-    { label: 'Contact', to: '/#contact' }
+    { label: 'About', to: '/about' },
+    { label: 'Contact', to: '/contact' }
 ]
 
 const socialLinks = [

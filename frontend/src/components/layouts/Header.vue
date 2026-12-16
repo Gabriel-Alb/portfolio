@@ -14,8 +14,8 @@ const brandRole = ref(null)
 
 const navigation = [
     { label: 'Work', href: '/work' },
-    { label: 'About', href: '#about' },
-    { label: 'Contact', href: '#contact' }
+    { label: 'About', href: '/about' },
+    { label: 'Contact', href: '/contact' }
 ]
 
 const revealAfter = 160
