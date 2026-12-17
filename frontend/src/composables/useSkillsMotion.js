@@ -29,7 +29,7 @@ export function useSkillsMotion(sectionRef) {
         });
 
         timeline
-          .from("[data-skills-title]", {
+          .from("#skills-heading .title-line", {
             yPercent: 110,
             duration: 1,
             stagger: 0.1,
