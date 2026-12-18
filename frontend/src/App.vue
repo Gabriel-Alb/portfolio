@@ -52,7 +52,7 @@ function revealPage() {
         <RouterView v-slot="{ Component, route }">
             <PageTransition @reveal="revealPage">
                 <div :key="route.path">
-                    <component :is="Component" v-bind="route.name === 'work'
+                    <component :is="Component" v-bind="['work', 'about', 'contact'].includes(route.name)
                         ? { introReady: pageReady && !showPreloader }
                         : {}" />
                 </div>
